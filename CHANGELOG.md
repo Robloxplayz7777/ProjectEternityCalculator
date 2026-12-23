@@ -4,6 +4,14 @@ All notable changes to the Forging XP Calculator, split by platform.
 Adding a new version section at the top and pushing it publishes that release automatically.
 Downloads for every version are on the [Releases](../../releases) page.
 
+## [1.5.1] — 2026-12-23
+
+### 📱 Mobile (Android)
+- **Updates install over the app again.** The 1.5.0 release APK was signed with a temporary key, so Android refused it ("package conflicts with an existing package"). Releases are now always signed with one permanent project key, and the build refuses to publish an APK signed with anything else. If you installed a 1.5.0 build that won't update, uninstall it once and install 1.5.1. Every update after that installs normally.
+
+### 🖥️ Desktop (Windows)
+- No changes; same as 1.5.0.
+
 ## [1.5.0] — 2026-12-23
 
 ### 🖥️ Desktop (Windows) and 📱 Mobile (Android)

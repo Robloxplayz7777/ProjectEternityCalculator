@@ -69,20 +69,24 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0" > /dev/null
-      - name: Restore signing key (optional secret)
+      - name: Restore release signing key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > mobile/android/forgingxp.keystore
-            echo "Using the project signing key."
-          else
-            echo "::warning::ANDROID_KEYSTORE_B64 secret not set - APK is signed with a temporary key and won't install over an existing copy."
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD are required. Releases are never signed with a temporary key, because that APK can't update an installed copy."
+            exit 1
           fi
-      - name: Build APK
+          printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > mobile/android/forgingxp.keystore
+      - name: Build APK (must match signing-cert.sha256)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          REQUIRE_RELEASE_KEY: "1"
         run: bash mobile/android/build.sh
+      - name: Remove signing key
+        if: always()
+        run: rm -f mobile/android/forgingxp.keystore
       - uses: actions/upload-artifact@v4
         with:
           name: android

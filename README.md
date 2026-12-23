@@ -51,7 +51,10 @@ to sign it with the project key. Add two repository secrets under
   (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("forgingxp.keystore")) | Set-Clipboard`)
 - `ANDROID_KEYSTORE_PASSWORD`: the keystore password
 
-Without them the release APK is signed with a temporary key.
+Releases **require** both secrets: without them, or with a key whose certificate doesn't match
+[`mobile/android/signing-cert.sha256`](mobile/android/signing-cert.sha256), the Android build fails
+instead of publishing an APK that can't update installed copies. The fingerprint file only holds the
+public certificate hash, so it's safe to commit; the key itself never is.
 
 ## Features
 
@@ -169,9 +172,11 @@ bash mobile/android/build.sh
 # -> mobile/android/ForgingXP.apk
 ```
 
-The script builds without Gradle (`aapt2 → javac → d8 → zipalign → apksigner`). It creates a local
-signing key (`forgingxp.keystore`) the first time. **Keep that file and never commit it**: Android
-only installs an update over an existing install if it's signed with the same key. You can override
+The script builds without Gradle (`aapt2 → javac → d8 → zipalign → apksigner`). To build an APK
+that updates the published app, put the release key `forgingxp.keystore` in `mobile/android/` and
+run `KEYSTORE_PASSWORD='…' bash mobile/android/build.sh`. The script checks the result against
+`signing-cert.sha256`. Without the key it signs with a throwaway test key; that APK installs fresh
+but can't update an existing install. **Never commit the keystore** (it's in `.gitignore`). You can override
 the SDK packages with `BUILD_TOOLS=… PLATFORM=… bash mobile/android/build.sh`.
 
 To preview the mobile UI without a phone, open `mobile/www/index.html` in Chrome with device
