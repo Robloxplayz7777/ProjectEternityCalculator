@@ -53,7 +53,7 @@ const MATS = [
   { id: "crystalite", name: "Crystalite", lv: 25, def: xpRow(3806, 4377, 5328, 6661),     c: "#7ff0f0", c2: "#2aa5b8", shape: "crystal" },
   { id: "obsidian",   name: "Obsidian",   lv: 35, def: xpRow(5875, 6756, 8225, 10281),    c: "#9b6df0", c2: "#3b2569", shape: "shard" },
   { id: "verdite",    name: "Verdite",    lv: 45, def: xpRow(8105, 9321, 11347, 14184),   c: "#34d27b", c2: "#0d5a33", shape: "ingot" },
-  { id: "fathomite",  name: "Fathomite",  lv: 55, def: xpRow(0, 0, 0, 0),                 c: "#3fd4e6", c2: "#0a2b63", shape: "sea" },
+  { id: "fathomite",  name: "Fathomite",  lv: 55, def: xpRow(10442, 12008, 14619, 18274), c: "#3fd4e6", c2: "#0a2b63", shape: "sea" },
 ];
 const MAT = Object.fromEntries(MATS.map(m => [m.id, m]));
 // XP per craft of 4 at the selected forge quality

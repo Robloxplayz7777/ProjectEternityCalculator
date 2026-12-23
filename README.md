@@ -120,11 +120,10 @@ XP per craft of 4 items, by forge quality:
 | Crystalite | Lv 25 | 3,806 | 4,377 | 5,328 | 6,661 |
 | Obsidian | Lv 35 | 5,875 | 6,756 | 8,225 | 10,281 |
 | Verdite | Lv 45 | 8,105 | 9,321 | 11,347 | 14,184 |
-| Fathomite | Lv 55 | ? | ? | ? | ? |
+| Fathomite | Lv 55 | 10,442 | 12,008 | 14,619 | 18,274 |
 
-Fathomite is the new ore from the sea; its XP isn't known yet. Enter it in **Settings** (or in the
-Fathomite row) once you know it. If you only enter Rough, the other qualities fill in with the usual
-multipliers (×1.15, ×1.40, ×1.75).
+Fathomite is the new ore from the sea. If you enter only a Rough value for an ore in **Settings**,
+the other qualities fill in with the usual multipliers (×1.15, ×1.40, ×1.75).
 
 All values (XP per quality and unlock levels) can be edited in **Settings** if the game changes them.
 

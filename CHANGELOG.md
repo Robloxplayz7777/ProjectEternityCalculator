@@ -4,6 +4,12 @@ All notable changes to the Forging XP Calculator, split by platform.
 Adding a new version section at the top and pushing it publishes that release automatically.
 Downloads for every version are on the [Releases](../../releases) page.
 
+## [1.5.2] — 2026-12-23
+
+### 🖥️ Desktop (Windows) and 📱 Mobile (Android)
+- **Fathomite XP is in:** 10,442 / 12,008 / 14,619 / 18,274 per craft of 4 (Rough / Serviceable / Fine / Masterwork). From Lv 55 it's now part of the fastest route automatically.
+- If you'd already typed in your own Fathomite values, they're kept.
+
 ## [1.5.1] — 2026-12-23
 
 ### 📱 Mobile (Android)
