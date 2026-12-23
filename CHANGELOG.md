@@ -4,6 +4,16 @@ All notable changes to the Forging XP Calculator, split by platform.
 Adding a new version section at the top and pushing it publishes that release automatically.
 Downloads for every version are on the [Releases](../../releases) page.
 
+## [1.5.0] — 2026-12-23
+
+### 🖥️ Desktop (Windows) and 📱 Mobile (Android)
+- **Forge quality.** Pick **Rough**, **Serviceable**, **Fine** or **Masterwork** on the Materials Needed and Level Projection tabs. Every count, route and projection uses that quality's XP.
+  - XP per craft of 4 at each quality: Iron 276 / 317 / 386 / 483, Steel 729 / 838 / 1,021 / 1,276, Kobold 1,992 / 2,291 / 2,789 / 3,486, Crystalite 3,806 / 4,377 / 5,328 / 6,661, Obsidian 5,875 / 6,756 / 8,225 / 10,281, Verdite 8,105 / 9,321 / 11,347 / 14,184.
+  - **Settings → Materials** now has all four qualities for every ore. If you enter only Rough, the blank qualities fill in automatically.
+- **New ore: Fathomite** 🌊, the sea ore, unlocks at **Lv 55**. Its XP isn't known yet, so it's left blank; enter it in its row or in Settings and it joins the fastest route.
+- **Max level is now 65** (14,674,944 total XP). The formula is unchanged.
+- Values you'd typed in yourself under the old single "XP per 4" setting carry over as that ore's Rough value.
+
 ## [1.4.2] — 2026-11-02
 
 ### 🖥️ Desktop (Windows) and 📱 Mobile (Android)

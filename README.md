@@ -56,16 +56,17 @@ Without them the release APK is signed with a temporary key.
 ## Features
 
 - **Materials Needed**: pick a start level (plus current XP) and a target level and see exactly how
-  many items and crafts you need, with overshoot, progress across levels 1–50, and the same goal in
+  many items and crafts you need, with overshoot, progress across levels 1–65, and the same goal in
   every other material.
 - **Fastest route**: automatically uses the best material unlocked at each stage
-  (Iron → Steel → Kobold → Crystalite → Obsidian → Verdite).
+  (Iron → Steel → Kobold → Crystalite → Obsidian → Verdite → Fathomite).
+- **Forge quality**: pick Rough, Serviceable, Fine or Masterwork. Better forges give more XP per craft, and every result updates to match.
 - **Level Projection**: enter what you have (one material or several) and see the level you'll
   reach, progress into it, each material's share of the XP, and what you need for the next level.
   Materials that aren't unlocked yet are only used once you reach their level.
 - **XP Table**: the full curve. Click or tap a row to set your target, Shift-click or hold to set
   your start.
-- **Theoretical mode**: a toggle in the top bar that lifts the Lv 50 cap so the formula keeps going (up to Lv 500). It's off every time the app starts.
+- **Theoretical mode**: a toggle in the top bar that lifts the Lv 65 cap so the formula keeps going (up to Lv 500). It's off every time the app starts.
 - **Built-in updates**: on launch the app checks this repo's latest release. If there's a newer version, a card shows what's new. Click **Update & restart** on Windows, or **Download & install** on Android, to update in one go.
 - **Crafting-accurate rounding**: crafts consume 4 items at a time, so every count is a whole
   number of crafts (a multiple of 4), and leftover items are flagged as spare.
@@ -80,12 +81,12 @@ Without them the release APK is signed with a temporary key.
 
 ```
 XP to go from level L to L+1  =  XP(L) = 136·L² + 1088·L + 3876
-Max level 50  ·  7,020,524 total XP from level 1
+Max level 65  ·  14,674,944 total XP from level 1
 ```
 
 **Where the formula comes from:** it was derived from in-game measurements. The max XP of every
 blacksmithing level from 1 to 25 was recorded, and this formula was fitted to those values. It
-reproduces every measured value exactly. Levels 26–50, and Theoretical mode beyond 50, are
+reproduces every measured value exactly. Levels 26–65, and Theoretical mode beyond 65, are
 extrapolated from the same formula. If the game ever disagrees, the in-game value is right.
 
 | Level | XP to next | Total XP from Lv 1 |
@@ -100,19 +101,29 @@ extrapolated from the same formula. If the game ever disagrees, the in-game valu
 | 40 → 41 | 264,996 | 4,058,240 |
 | 45 → 46 | 328,236 | 5,570,220 |
 | 49 → 50 | 383,724 | 7,020,524 |
+| 54 → 55 | 459,204 | 9,162,864 |
+| 59 → 60 | 541,484 | 11,703,004 |
+| 64 → 65 | 630,564 | 14,674,944 |
 
 The full table is in the app's **XP Table** tab.
 
-| Material | XP per 4 items | XP each | Unlocks at |
-|---|---:|---:|---:|
-| Iron | 276 | 69 | Lv 1 |
-| Steel | 729 | 182.25 | Lv 6 |
-| Kobold | 1,992 | 498 | Lv 15 |
-| Crystalite | 3,806 | 951.5 | Lv 25 |
-| Obsidian | 5,875 | 1,468.75 | Lv 35 |
-| Verdite | 8,105 | 2,026.25 | Lv 45 |
+XP per craft of 4 items, by forge quality:
 
-All values (XP and unlock levels) can be edited in **Settings** if the game changes them.
+| Material | Unlocks at | Rough | Serviceable | Fine | Masterwork |
+|---|---:|---:|---:|---:|---:|
+| Iron | Lv 1 | 276 | 317 | 386 | 483 |
+| Steel | Lv 6 | 729 | 838 | 1,021 | 1,276 |
+| Kobold | Lv 15 | 1,992 | 2,291 | 2,789 | 3,486 |
+| Crystalite | Lv 25 | 3,806 | 4,377 | 5,328 | 6,661 |
+| Obsidian | Lv 35 | 5,875 | 6,756 | 8,225 | 10,281 |
+| Verdite | Lv 45 | 8,105 | 9,321 | 11,347 | 14,184 |
+| Fathomite | Lv 55 | ? | ? | ? | ? |
+
+Fathomite is the new ore from the sea; its XP isn't known yet. Enter it in **Settings** (or in the
+Fathomite row) once you know it. If you only enter Rough, the other qualities fill in with the usual
+multipliers (×1.15, ×1.40, ×1.75).
+
+All values (XP per quality and unlock levels) can be edited in **Settings** if the game changes them.
 
 ## Building from source
 

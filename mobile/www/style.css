@@ -587,3 +587,32 @@ label.row > span:first-child { flex: 1; }
 .rx-btn:disabled { opacity: .25; cursor: default; filter: grayscale(1); }
 .route-reset { float: right; margin-left: 10px; font-size: 10.5px; text-transform: none; letter-spacing: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
 .route-reset { padding: 4px 2px; font-size: 11.5px; }
+
+/* ---------- forge quality ---------- */
+.qsel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.q-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); font-weight: 650; white-space: nowrap; }
+.qseg { flex: 1; min-width: 0; }
+.q-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.q-btn i { width: 7px; height: 7px; border-radius: 50%; background: var(--tc); flex: none; opacity: .7; }
+.q-btn span { overflow: hidden; text-overflow: ellipsis; }
+.seg-btn.q-btn.active { background: color-mix(in srgb, var(--tc) 20%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 75%, transparent); }
+.q-btn.active i { opacity: 1; box-shadow: 0 0 8px var(--tc); }
+.q-tag { color: var(--tc); font-weight: 650; }
+/* settings: per-tier XP inputs */
+.set-mat { flex-direction: column; align-items: stretch; gap: 7px; padding: 8px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.set-mat:last-child { border-bottom: none; }
+.sm-top { display: flex; align-items: center; gap: 10px; }
+.sm-top .sm-name { flex: 1; }
+.sm-tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sm-tier { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tc); }
+.sm-tier .set-inline { width: 100%; min-width: 0; }
+.sm-tier.cur .set-inline { border-color: color-mix(in srgb, var(--tc) 70%, var(--border)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 18%, transparent); }
+.qsel { gap: 6px 10px; }
+.qsel .q-lbl { width: 100%; }
+.qsel .seg-btn { height: 38px; padding: 0 4px; font-size: .78em; gap: 4px; }
+.set-mat { display: flex; grid-template-columns: none; min-height: 0; }
+.sm-tier { font-size: .78em; }
+.sm-tier .set-inline { height: 38px; padding: 0 6px; text-align: right; }
+@media (max-width: 360px) { .qsel .seg-btn i { display: none; } }
+.sm-lv { display: flex; align-items: center; gap: 6px; }
+.sm-lv .set-inline { width: 70px; height: 36px; text-align: center; }

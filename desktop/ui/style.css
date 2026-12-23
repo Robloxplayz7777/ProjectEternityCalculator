@@ -633,3 +633,27 @@ td .lock { margin-left: 0; }
 .pin-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); border-radius: 99px; padding: 1px 6px; margin-left: 6px; }
 .rx-btn:disabled { opacity: .25; cursor: default; filter: grayscale(1); }
 .route-reset { float: right; margin-left: 10px; font-size: 10.5px; text-transform: none; letter-spacing: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+
+/* ---------- forge quality ---------- */
+.qsel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.q-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); font-weight: 650; white-space: nowrap; }
+.qseg { flex: 1; min-width: 0; }
+.q-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.q-btn i { width: 7px; height: 7px; border-radius: 50%; background: var(--tc); flex: none; opacity: .7; }
+.q-btn span { overflow: hidden; text-overflow: ellipsis; }
+.seg-btn.q-btn.active { background: color-mix(in srgb, var(--tc) 20%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 75%, transparent); }
+.q-btn.active i { opacity: 1; box-shadow: 0 0 8px var(--tc); }
+.q-tag { color: var(--tc); font-weight: 650; }
+/* settings: per-tier XP inputs */
+.set-mat { flex-direction: column; align-items: stretch; gap: 7px; padding: 8px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.set-mat:last-child { border-bottom: none; }
+.sm-top { display: flex; align-items: center; gap: 10px; }
+.sm-top .sm-name { flex: 1; }
+.sm-tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sm-tier { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tc); }
+.sm-tier .set-inline { width: 100%; min-width: 0; }
+.sm-tier.cur .set-inline { border-color: color-mix(in srgb, var(--tc) 70%, var(--border)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 18%, transparent); }
+.qsel .seg-btn { padding: 5px 8px; font-size: 11.5px; }
+.sm-tier { font-size: 10.5px; }
+.sm-tier .set-inline { padding: 5px 6px; font-size: 11.5px; }
+.inv-list + .qsel, .card > .qsel { margin-top: -2px; }

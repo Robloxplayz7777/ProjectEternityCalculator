@@ -17,7 +17,7 @@ const fmtEach = v => v.toLocaleString("en-US", { maximumFractionDigits: 2 });   
 // recorded and this formula was fitted to them (it reproduces every measured value exactly).
 // Levels above 25 — and theoretical mode past 35 — are extrapolated from the same formula.
 // ============================================================
-const GAME_CAP = 50;          // real in-game max level
+const GAME_CAP = 65;          // real in-game max level
 const THEO_CAP = 500;         // theoretical mode: formula continues past the real cap
 let MAX_LEVEL = GAME_CAP;
 let THEO = false;             // never persisted: every launch starts with the real cap
@@ -38,16 +38,33 @@ function levelFromTotal(t) {
 // ============================================================
 // Materials
 // ============================================================
+const TIERS = [
+  { id: "rough",       name: "Rough",       short: "R", c: "#a8a29e" },
+  { id: "serviceable", name: "Serviceable", short: "S", c: "#4ade80" },
+  { id: "fine",        name: "Fine",        short: "F", c: "#60a5fa" },
+  { id: "masterwork",  name: "Masterwork",  short: "M", c: "#f5b942" },
+];
+const TIER = Object.fromEntries(TIERS.map(t => [t.id, t]));
+// Higher qualities give a fixed multiple of Rough XP (used to fill tiers that are still blank)
+const TIER_RATIO = { rough: 1, serviceable: 1.15, fine: 1.40, masterwork: 1.75 };
+const xpRow = (r, s, f, m) => ({ rough: r, serviceable: s, fine: f, masterwork: m });
 const MATS = [
-  { id: "iron",       name: "Iron",       lv: 1,  def: 276,  c: "#b9bec7", c2: "#7d838d", shape: "ingot" },
-  { id: "steel",      name: "Steel",      lv: 6,  def: 729,  c: "#8fb4d9", c2: "#4f6f91", shape: "ingot" },
-  { id: "kobold",     name: "Kobold",     lv: 15, def: 1992, c: "#e8bf5a", c2: "#a67a1e", shape: "ingot" },
-  { id: "crystalite", name: "Crystalite", lv: 25, def: 3806, c: "#7ff0f0", c2: "#2aa5b8", shape: "crystal" },
-  { id: "obsidian",   name: "Obsidian",   lv: 35, def: 5875, c: "#9b6df0", c2: "#3b2569", shape: "shard" },
-  { id: "verdite",    name: "Verdite",    lv: 45, def: 8105, c: "#34d27b", c2: "#0d5a33", shape: "ingot" },
+  { id: "iron",       name: "Iron",       lv: 1,  def: xpRow(276, 317, 386, 483),         c: "#b9bec7", c2: "#7d838d", shape: "ingot" },
+  { id: "steel",      name: "Steel",      lv: 6,  def: xpRow(729, 838, 1021, 1276),       c: "#8fb4d9", c2: "#4f6f91", shape: "ingot" },
+  { id: "kobold",     name: "Kobold",     lv: 15, def: xpRow(1992, 2291, 2789, 3486),     c: "#e8bf5a", c2: "#a67a1e", shape: "ingot" },
+  { id: "crystalite", name: "Crystalite", lv: 25, def: xpRow(3806, 4377, 5328, 6661),     c: "#7ff0f0", c2: "#2aa5b8", shape: "crystal" },
+  { id: "obsidian",   name: "Obsidian",   lv: 35, def: xpRow(5875, 6756, 8225, 10281),    c: "#9b6df0", c2: "#3b2569", shape: "shard" },
+  { id: "verdite",    name: "Verdite",    lv: 45, def: xpRow(8105, 9321, 11347, 14184),   c: "#34d27b", c2: "#0d5a33", shape: "ingot" },
+  { id: "fathomite",  name: "Fathomite",  lv: 55, def: xpRow(0, 0, 0, 0),                 c: "#3fd4e6", c2: "#0a2b63", shape: "sea" },
 ];
 const MAT = Object.fromEntries(MATS.map(m => [m.id, m]));
-const per4 = id => +S.per4[id] || 0;
+// XP per craft of 4 at the selected forge quality
+const per4 = id => +(S.xpT[id] || {})[S.quality] || 0;
+function setOreXp(id, tier, v) {
+  S.xpT[id][tier] = v;
+  if (tier === "rough" && v > 0)   // fill still-blank higher tiers from the fixed ratios
+    for (const t of TIERS) if (t.id !== "rough" && !(+S.xpT[id][t.id] > 0)) S.xpT[id][t.id] = Math.round(v * TIER_RATIO[t.id]);
+}
 // Crafting consumes materials 4 at a time, so everything rounds to whole crafts.
 const craftsFor = (xp, id) => per4(id) > 0 ? Math.ceil(Math.max(0, xp) / per4(id)) : null;
 const itemsFor = (xp, id) => { const c = craftsFor(xp, id); return c == null ? null : c * 4; };
@@ -104,6 +121,16 @@ function matIcon(id, cls = "") {
       <path d="M16 13 L16 29 L9 11 Z" fill="#fff" opacity=".18"/>
       <path d="M24 14 L28 18 L25 26 L22 18 Z" fill="url(#${g}s)" opacity=".8"/>
       <path d="M8 15 L10 19 L8 24 L5 19 Z" fill="url(#${g}t)" opacity=".7"/>`;
+  } else if (m.shape === "sea") {
+    body = `
+      <path d="M5.5 20.5 C4.8 14.5 9 9.5 15 9.2 C21.5 8.8 27.2 12.6 27 18.6 C26.8 24.4 22 27.4 16 27.3 C10.4 27.2 6.2 24.6 5.5 20.5 Z" fill="url(#${g}s)"/>
+      <path d="M6.6 17.6 C9.6 15 12.8 15 15.8 17.4 S22.4 20 26.4 16.9" fill="none" stroke="url(#${g}t)" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M7.6 22.4 C10.6 20.2 13.8 20.2 16.8 22.4 S22.8 24.6 25.6 21.8" fill="none" stroke="#c9f7ff" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>
+      <path d="M10.6 12 C12.8 10.4 15.8 10.1 18 10.8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+      <circle cx="11.5" cy="24.6" r=".9" fill="#04162f" opacity=".55"/><circle cx="20.5" cy="25.2" r=".7" fill="#04162f" opacity=".5"/>
+      <circle cx="23.8" cy="6.2" r="1.6" fill="none" stroke="#c9f7ff" stroke-width=".9" opacity=".85"/>
+      <circle cx="27.4" cy="3" r="1" fill="none" stroke="#c9f7ff" stroke-width=".8" opacity=".7"/>
+      <circle cx="20.6" cy="3.4" r=".75" fill="none" stroke="#c9f7ff" stroke-width=".7" opacity=".6"/>`;
   } else {
     body = `
       <path d="M7 24 L12 6 L19 4 L26 13 L22 27 L11 28 Z" fill="url(#${g}s)"/>
@@ -131,7 +158,8 @@ const DEFAULTS = {
   theme: "dark", accent: "#fb923c", brightness: 100, panelOpacity: 92, windowOpacity: 100, zoom: 100,
   glow: true, anim: true, pinned: false,
   tab: "needed",
-  per4: Object.fromEntries(MATS.map(m => [m.id, m.def])),
+  xpT: Object.fromEntries(MATS.map(m => [m.id, { ...m.def }])),
+  quality: "rough",
   unlock: Object.fromEntries(MATS.map(m => [m.id, m.lv])),
   routeExclude: Object.fromEntries(MATS.map(m => [m.id, false])),
   autoUpdate: true, skipVersion: "",
@@ -156,11 +184,16 @@ function loadState() {
   try { raw = HOST ? window.__BOOT : JSON.parse(localStorage.getItem("fx_settings") || "null"); } catch {}
   if (typeof raw === "string") try { raw = JSON.parse(raw); } catch { raw = null; }
   S = deepMerge(structuredClone(DEFAULTS), raw || {});
-  // newly-discovered default values fill in for still-unknown materials
-  // game rebalances: replace old *default* values (values typed in by hand are kept)
-  const OLD_DEFAULTS = { iron: [320], steel: [1120], kobold: [2560], crystalite: [4160] };
-  for (const [id, olds] of Object.entries(OLD_DEFAULTS)) if (olds.includes(+S.per4[id])) S.per4[id] = MAT[id].def;
-  for (const m of MATS) if (!(+S.per4[m.id] > 0) && m.def > 0) S.per4[m.id] = m.def;
+  // v1.5: XP is stored per forge quality. A value typed in by hand under the old single
+  // "XP per 4" setting carries over as that ore's Rough value; known old defaults are dropped.
+  const KNOWN = { iron: [320, 276], steel: [1120, 729], kobold: [2560, 1992], crystalite: [4160, 3806], obsidian: [5875], verdite: [8105] };
+  if (raw && raw.per4 && !raw.xpT) for (const m of MATS) {
+    const v = +raw.per4[m.id];
+    if (v > 0 && !(KNOWN[m.id] || []).includes(v)) setOreXp(m.id, "rough", v);
+  }
+  if (!TIER[S.quality]) S.quality = "rough";
+  // newly known default values fill in for tiers that are still blank
+  for (const m of MATS) for (const t of TIERS) if (!(+S.xpT[m.id][t.id] > 0) && m.def[t.id] > 0) S.xpT[m.id][t.id] = m.def[t.id];
 }
 let saveT = null;
 function saveState() {
@@ -384,7 +417,7 @@ function renderNeedMats() {
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
     inp.addEventListener("change", () => {
       const v = parseNum(inp.value);
-      if (v > 0) { S.per4[inp.dataset.set] = v; saveState(); SFX.select(); toast(`${MAT[inp.dataset.set].name}: ${fmt(v)} XP per 4`); refreshAll(); }
+      if (v > 0) { setOreXp(inp.dataset.set, S.quality, v); saveState(); SFX.select(); toast(`${MAT[inp.dataset.set].name}: ${fmt(v)} XP per 4`); refreshAll(); }
     });
   });
 }
@@ -470,7 +503,7 @@ function renderNeed() {
   $("#need-unit").textContent = items === 1 ? m.name.toLowerCase() : m.name.toLowerCase();
   animNum($("#need-count"), items ?? 0);
   const over = Math.max(0, route.cur - endT);
-  $("#need-sub").innerHTML = `Level <b>${N.lv}</b>${N.xp ? ` (+${fmt(N.xp)} XP)` : ""} → <b>${N.target}</b> · ${fmtEach(per4(N.mat) / 4)} XP per ${m.name.toLowerCase()}`;
+  $("#need-sub").innerHTML = `Level <b>${N.lv}</b>${N.xp ? ` (+${fmt(N.xp)} XP)` : ""} → <b>${N.target}</b> · <span class="q-tag" style="--tc:${TIER[S.quality].c}">${TIER[S.quality].name}</span> · ${fmtEach(per4(N.mat) / 4)} XP per ${m.name.toLowerCase()}`;
   animNum($("#need-st-xp"), xp);
   $("#need-st-lv").textContent = `+${N.target - N.lv} level${N.target - N.lv === 1 ? "" : "s"}`;
   animNum($("#need-st-crafts"), items / 4);
@@ -733,15 +766,15 @@ function renderSettingsPanel() {
   $("#set-pin").checked = S.pinned;
   $("#swatches").innerHTML = ACCENTS.map(c => `<button class="sw ${c.toLowerCase() === S.accent.toLowerCase() ? "active" : ""}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join("");
   $$("#swatches .sw").forEach(b => b.onclick = () => { S.accent = b.dataset.c; applyAppearance(); renderSettingsPanel(); SFX.click(); saveState(); });
-  $("#set-mats").innerHTML = MATS.map(m => `<div class="set-mat">${matIcon(m.id, "sm")}<span class="sm-name">${m.name}</span>
-    <label class="sm-lv" title="Level this material unlocks at">Lv<input class="set-inline lvin" data-u="${m.id}" value="${unlockOf(m.id)}" inputmode="numeric"></label>
-    <input class="set-inline" data-m="${m.id}" value="${per4(m.id) || ""}" placeholder="unknown" inputmode="numeric">
-    <span class="sm-each">${per4(m.id) ? `${fmtEach(per4(m.id) / 4)} each` : "—"}</span></div>`).join("");
+  $("#set-mats").innerHTML = MATS.map(m => `<div class="set-mat">
+    <div class="sm-top">${matIcon(m.id, "sm")}<span class="sm-name">${m.name}</span>
+      <label class="sm-lv" title="Level this material unlocks at">Lv<input class="set-inline lvin" data-u="${m.id}" value="${unlockOf(m.id)}" inputmode="numeric"></label></div>
+    <div class="sm-tiers">${TIERS.map(t => `<label class="sm-tier ${S.quality === t.id ? "cur" : ""}" style="--tc:${t.c}" title="${t.name}: XP per craft of 4"><span>${t.short}</span><input class="set-inline" data-m="${m.id}" data-t="${t.id}" value="${+S.xpT[m.id][t.id] || ""}" placeholder="?" inputmode="numeric"></label>`).join("")}</div></div>`).join("");
   $$("#set-mats .set-inline").forEach(inp => {
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
     inp.addEventListener("change", () => {
       if (inp.dataset.u) S.unlock[inp.dataset.u] = Math.max(1, Math.min(GAME_CAP, parseNum(inp.value) || 1));
-      else S.per4[inp.dataset.m] = parseNum(inp.value);
+      else setOreXp(inp.dataset.m, inp.dataset.t, parseNum(inp.value));
       saveState(); SFX.click(); refreshAll(); renderSettingsPanel();
     });
   });
@@ -761,6 +794,22 @@ function setPinned(v) {
   saveState();
 }
 
+
+// ---------- forge quality selector (shared by both tabs) ----------
+function renderQuality() {
+  document.querySelectorAll("[data-qsel]").forEach(box => {
+    box.innerHTML = `<span class="q-lbl">Forge quality</span><div class="seg qseg">${TIERS.map(t =>
+      `<button class="seg-btn q-btn ${S.quality === t.id ? "active" : ""}" data-q="${t.id}" style="--tc:${t.c}" title="${t.name} quality"><i></i><span>${t.name}</span></button>`).join("")}</div>`;
+    box.querySelectorAll(".q-btn").forEach(b => b.addEventListener("click", () => {
+      if (S.quality === b.dataset.q) return;
+      S.quality = b.dataset.q; saveState();
+      try { SFX.select(); } catch {}
+      try { typeof buzz === "function" && buzz(8); } catch {}
+      renderQuality(); refreshAll();
+      try { if (!document.getElementById("settings")?.classList.contains("hidden")) renderSettingsPanel(); } catch {}
+    }));
+  });
+}
 function refreshAll() {
   renderNeedMats(); renderNeed(); renderProjMats(); renderProj();
   if (activeTab === "table") renderTable();
@@ -1013,9 +1062,9 @@ window.addEventListener("DOMContentLoaded", () => {
   $("#set-anim").onchange = e => { S.anim = e.target.checked; applyAppearance(); SFX.click(); saveState(); };
   $("#set-pin").onchange = e => { setPinned(e.target.checked); SFX.click(); };
   $("#btn-fit").onclick = () => { send("fit"); SFX.click(); toast("Window fitted to screen"); };
-  $("#btn-reset-mats").onclick = () => { S.per4 = structuredClone(DEFAULTS.per4); S.unlock = structuredClone(DEFAULTS.unlock); S.routeExclude = structuredClone(DEFAULTS.routeExclude); saveState(); refreshAll(); renderSettingsPanel(); SFX.click(); toast("Material XP reset"); };
+  $("#btn-reset-mats").onclick = () => { S.xpT = structuredClone(DEFAULTS.xpT); S.unlock = structuredClone(DEFAULTS.unlock); S.routeExclude = structuredClone(DEFAULTS.routeExclude); saveState(); refreshAll(); renderSettingsPanel(); SFX.click(); toast("Material XP reset"); };
   $("#btn-reset-all").onclick = () => {
-    const keep = { need: S.need, proj: S.proj, per4: S.per4, tab: S.tab };
+    const keep = { need: S.need, proj: S.proj, xpT: S.xpT, quality: S.quality, tab: S.tab };
     S = { ...structuredClone(DEFAULTS), ...keep };
     applyAppearance(); applyWindowOpacity(); setPinned(false); renderSettingsPanel(); refreshAll(); SFX.click(); toast("Settings reset");
   };
@@ -1031,6 +1080,7 @@ window.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("beforeunload", flushSave);
 
+  renderQuality();
   renderNeedMats(); renderProjMats();
   renderNeed(); renderProj();
   switchTab(S.tab, true);
