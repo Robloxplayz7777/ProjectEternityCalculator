@@ -25,6 +25,7 @@ EXPECTED=$(tr -d ' \n:' < signing-cert.sha256 | tr 'A-F' 'a-f')
 if [ -f forgingxp.keystore ]; then
   KS=forgingxp.keystore
   KS_PASS=${KEYSTORE_PASSWORD:?"KEYSTORE_PASSWORD must be set to the release key's password"}
+  KS_PASS=$(printf '%s' "$KS_PASS" | tr -d '\r\n')   # pasted secrets sometimes carry a trailing line break
 else
   if [ "${REQUIRE_RELEASE_KEY:-0}" = 1 ]; then
     echo "ERROR: forgingxp.keystore (release signing key) not found." >&2; exit 1
